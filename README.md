@@ -1,44 +1,50 @@
-### Earthquake Forcasting
+# Earthquake Forecasting
 
-#### Introduction
-In the current analysis, we have attempted to fit earthquake inter-event time data corresponding
-to the Himalayas and the adjacent regions, to various probability distributions. We have 
-evaluated these models using two popular non-parametric tests. The gamma distribution was
-found to be the best fit among the applied models, with the shape parameter equal 0.8906 and a
-scale parameter equal to 635.324.
+Probabilistic inter-event time modeling for major seismic activity across the Himalayan belt and adjacent regions. Declusters historical earthquake catalogs into independent mainshock events and benchmarks candidate renewal distributions fitted via **Maximum Likelihood Estimation (MLE)** and **Method of Moments (MoM)** using the Akaike Information Criterion (AIC) and Kolmogorov–Smirnov (KS) goodness-of-fit tests.
 
-![](./assets/map.png)
+![Seismic region map](assets/map.png)
 
-#### Results
-After completion of our analysis, the following significant results were noted:
-- The AIC test established the exponential distribution (β = 565.93) as the best fit model for
-our data. The gamma distribution (α = 0.8906, θ = 635.324) comes a close second with an AIC value
-exceeding that of the former by a mere 1.3 units.
-- The KS test established the gamma distribution (α = 0.8906, θ = 635.324) as the best fit model
-for our data, while the Weibull distribution (k = 0.9328, λ = 548.354) comes a close second, its value
-of the KS test statistic exceeding that of the former by a mere 0.013 units.
-- All of the distributions, except the lognormal model estimated using the method of moments,
-have passed the KS goodness of fit test. The lognormal distribution is generally not the best alternative
-for this purpose; the results of our analysis have proven this.
-- The models estimated using Maximum Likelihood Estimation have, in general, turned out to
-perform better than those estimated using Method of Moments.
+## Methodology
 
-While the Gamma and the Weibull distributions stand out as the best fitting models when evaluated
-using the KS test, they lose out to the exponential distribution (which is, essentially, a special case
-of the Gamma distribution), by a few points. Since the AIC test penalizes a model for an increase in
-its number of parameters, it assigns a slightly better score to the exponential distribution, due to the
-presence of just one parameter as opposed to two.
+1. **Catalog ingestion (`rawdata.csv`):** Loads 86 historical Himalayan seismic events with timestamps, coordinates, and magnitudes.
+2. **Spatio-temporal declustering (`Earthquakes_v2.ipynb`):** Removes dependent foreshocks and aftershocks using spatial-temporal distance windows to isolate **73 independent (i.i.d.) mainshock events** (**72 inter-event intervals** in days).
+3. **Distribution fitting:** Fits Exponential, Gamma, Weibull, Lognormal, and Normal distributions via both MLE and MoM.
+4. **Model selection:** Evaluates goodness-of-fit and parsimony using AIC and KS tests.
 
-![GammaResults](Results/gamma.jpeg)
+## Summary of Results
 
-#### The Team
-Aniruddha Jayant Karajgi   
-Ankit Sonthalia  
-Jatin Singh  
-Meet Kanani   
-Nayan Khanna   
-Rahul Jha    
-Rohit K Bharadwaj    
-Subham Kumar Dash   
+| Distribution | Top MLE Parameters | AIC Standing | KS Test Standing |
+| --- | --- | --- | --- |
+| **Gamma** | `α = 0.8906, θ = 635.324` | Close 2nd (`+1.3` vs. Exponential) | **Best fit** |
+| **Exponential** | `β = 565.93` | **Best fit** *(1-parameter parsimony)* | Passed |
+| **Weibull** | `k = 0.9328, λ = 548.354` | Evaluated | Close 2nd (`+0.013` KS stat vs. Gamma) |
+| **Lognormal** | — | Evaluated | Passed (MLE); **failed** under MoM |
 
-The final report can be found [here](./Earthquake_Forecasting.pdf).
+Key takeaways:
+- **MLE consistently outperformed MoM** across the candidate families.
+- **Gamma** and **Weibull** achieve the strongest empirical CDF fit under the KS test, while **Exponential** (a special case of Gamma with `α = 1`) edges out Gamma by `1.3` AIC units due to AIC's penalty for the additional parameter.
+- **Lognormal (MoM)** is the only fitted model rejected by the KS goodness-of-fit test.
+
+![Gamma distribution fit](Results/gamma.jpeg)
+
+## Repository Contents
+
+```text
+.
+├── Earthquakes_v2.ipynb          # Catalog parsing, spatio-temporal declustering, and inter-event extraction
+├── rawdata.csv                   # Regional seismic event catalog
+├── Earthquake_Forecasting.pdf    # Full project report
+├── AIC_and_KS_test.pdf           # Detailed AIC and Kolmogorov–Smirnov test comparisons
+├── Fitting distributions.docx.pdf# Distribution fitting derivation and notes
+├── Results/                      # MLE vs. MoM fit plots and ParameterEstimationresults.pdf
+├── Spatio-Temporal Filtering/    # PDF and CDF plots for all candidate distributions
+└── assets/                       # Regional seismic map
+```
+
+## Contributors
+
+Aniruddha Jayant Karajgi · Ankit Sonthalia · Jatin Singh · Meet Kanani · Nayan Khanna · Rahul Jha · Rohit K Bharadwaj · Subham Kumar Dash
+
+## License
+
+[MIT](LICENSE)
